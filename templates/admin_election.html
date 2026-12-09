@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ e.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_home') }}">← Tous les scrutins</a></p>
+<div class="row-between">
+  <h1>{{ e.title }}</h1>
+  <span class="badge {{ e.status }}">{{ {'draft':'Brouillon','open':'Ouvert','closed':'Clos'}[e.status] }}</span>
+</div>
+{% if e.description %}<p class="desc">{{ e.description }}</p>{% endif %}
+
+<div class="grid">
+  <section class="card">
+    <h2>Participation</h2>
+    <p class="big">{{ n_ballots }} <span class="muted">/ {{ voters|length }} électeurs</span></p>
+    {% if e.status == 'draft' %}
+      <form method="post" action="{{ url_for('admin_status', eid=e.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <input type="hidden" name="action" value="open">
+        <button class="btn">Ouvrir le scrutin</button>
+      </form>
+      <p class="hint">Les liens envoyés avant l'ouverture fonctionneront dès que le scrutin sera ouvert.</p>
+    {% elif e.status == 'open' %}
+      <form method="post" action="{{ url_for('admin_status', eid=e.id) }}"
+            onsubmit="return confirm('Clore le scrutin ? Plus personne ne pourra voter.')">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <input type="hidden" name="action" value="close">
+        <button class="btn danger">Clore le scrutin</button>
+      </form>
+      <p class="hint">Les résultats ne sont calculés qu'après la clôture, même pour l'administrateur.</p>
+    {% else %}
+      <p><a class="btn" href="{{ url_for('results', eid=e.id) }}">Voir les résultats</a></p>
+      <p class="hint">Liens publics à partager :<br>
+        <code>{{ base_url }}{{ url_for('results', eid=e.id) }}</code><br>
+        <code>{{ base_url }}{{ url_for('ballot_box', eid=e.id) }}</code></p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Questions</h2>
+    {% for q in questions %}
+      <p><strong>{{ loop.index }}. {{ q.text }}</strong></p>
+      <ul>{% for o in q.options %}<li>{{ o.text }}</li>{% endfor %}</ul>
+    {% endfor %}
+  </section>
+</div>
+
+{% if e.status != 'closed' %}
+<section class="card">
+  <h2>Ajouter des électeurs</h2>
+  <form method="post" action="{{ url_for('admin_add_voters', eid=e.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>Adresses e-mail <span class="hint">(une par ligne, ou séparées par des virgules). Réinscrire une adresse qui n'a pas encore voté lui génère un nouveau lien et invalide l'ancien.</span>
+      <textarea name="emails" rows="6" class="mono" placeholder="alice@exemple.com&#10;bruno@exemple.com"></textarea>
+    </label>
+    {% if smtp %}
+      <label class="check"><input type="checkbox" name="send_email" value="1" checked> Envoyer les liens par e-mail</label>
+    {% else %}
+      <p class="hint">SMTP non configuré : les liens s'afficheront à l'écran pour que vous les transmettiez vous-même.</p>
+    {% endif %}
+    <button class="btn">Générer les liens</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Liste d'émargement ({{ voters|length }})</h2>
+  {% if voters %}
+  <table>
+    <thead><tr><th>E-mail</th><th>A voté</th></tr></thead>
+    <tbody>{% for v in voters %}<tr><td>{{ v.email }}</td><td>{{ '✅' if v.has_voted else '—' }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="hint">On sait qui a voté, jamais pour quoi : les bulletins ne sont pas liés aux électeurs.</p>
+  {% else %}<p class="muted">Aucun électeur.</p>{% endif %}
+</section>
+
+<form method="post" action="{{ url_for('admin_delete', eid=e.id) }}"
+      onsubmit="return confirm('Supprimer définitivement ce scrutin et tous ses bulletins ?')">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <button class="linkbtn danger-text">Supprimer ce scrutin</button>
+</form>
+{% endblock %}

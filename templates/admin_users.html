@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Administrateurs{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_home') }}">← Tous les scrutins</a></p>
+<h1>Administrateurs</h1>
+<p class="muted">Tous les administrateurs peuvent créer et gérer les scrutins. Les <strong>super-administrateurs</strong> peuvent en plus gérer les comptes de cette page.</p>
+
+<section class="card">
+  <h2>Créer un compte administrateur</h2>
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>Identifiant <span class="hint">3 à 64 caractères, sans espace (ex. prenom.nom)</span>
+      <input name="username" required maxlength="64" autocapitalize="none" placeholder="jean.mbarga">
+    </label>
+    <div class="grid2">
+      <label>Mot de passe <span class="hint">au moins {{ min_len }} caractères</span>
+        <input type="password" name="password" required minlength="{{ min_len }}" autocomplete="new-password">
+      </label>
+      <label>Confirmer le mot de passe
+        <input type="password" name="confirm" required minlength="{{ min_len }}" autocomplete="new-password">
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" name="is_super" value="1"> Super-administrateur (peut gérer les comptes)</label>
+    <button class="btn">Créer le compte</button>
+  </form>
+</section>
+
+<table>
+  <thead><tr><th>Identifiant</th><th>Rôle</th><th>Créé par</th><th>Actions</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>{{ main_admin }}</strong></td>
+      <td><span class="badge open">Super-admin principal</span></td>
+      <td class="muted">fichier .env</td>
+      <td class="muted">Mot de passe : ADMIN_PASSWORD dans .env</td>
+    </tr>
+    {% for a in admins %}
+    <tr>
+      <td><strong>{{ a.username }}</strong>{% if a.id == session.get('admin_id') %} <span class="muted">(vous)</span>{% endif %}</td>
+      <td>{% if a.is_super %}<span class="badge open">Super-admin</span>{% else %}<span class="badge draft">Admin</span>{% endif %}</td>
+      <td class="muted">{{ a.created_by }} · {{ a.created_at[:10] }}</td>
+      <td>
+        {% if a.id != session.get('admin_id') %}
+        <details>
+          <summary class="linkbtn">Gérer</summary>
+          <form method="post" action="{{ url_for('admin_user_reset', uid=a.id) }}" class="stack">
+            <input type="hidden" name="csrf" value="{{ csrf() }}">
+            <input type="password" name="password" placeholder="Nouveau mot de passe" required minlength="{{ min_len }}" autocomplete="new-password">
+            <input type="password" name="confirm" placeholder="Confirmer" required minlength="{{ min_len }}" autocomplete="new-password">
+            <button class="btn small">Réinitialiser le mot de passe</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_user_role', uid=a.id) }}" class="inline">
+            <input type="hidden" name="csrf" value="{{ csrf() }}">
+            <button class="linkbtn">{{ 'Retirer super-admin' if a.is_super else 'Passer super-admin' }}</button>
+          </form>
+          ·
+          <form method="post" action="{{ url_for('admin_user_delete', uid=a.id) }}" class="inline"
+                onsubmit="return confirm('Supprimer le compte {{ a.username }} ?')">
+            <input type="hidden" name="csrf" value="{{ csrf() }}">
+            <button class="linkbtn danger-text">Supprimer</button>
+          </form>
+        </details>
+        {% else %}<a href="{{ url_for('admin_account') }}">Changer mon mot de passe</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

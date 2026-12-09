@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Scrutins{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>Scrutins</h1>
+  <div class="actions">
+    {% if session.get('admin_super') %}
+      <a class="btn secondary" href="{{ url_for('admin_users') }}">👥 Administrateurs</a>
+    {% endif %}
+    <a class="btn" href="{{ url_for('admin_new') }}">+ Nouveau scrutin</a>
+  </div>
+</div>
+{% if elections %}
+<table>
+  <thead><tr><th>Titre</th><th>État</th><th>Participation</th><th>Créé le</th></tr></thead>
+  <tbody>
+  {% for e in elections %}
+    <tr>
+      <td><a href="{{ url_for('admin_election', eid=e.id) }}">{{ e.title }}</a></td>
+      <td><span class="badge {{ e.status }}">{{ {'draft':'Brouillon','open':'Ouvert','closed':'Clos'}[e.status] }}</span></td>
+      <td>{{ e.n_ballots }} / {{ e.n_voters }}</td>
+      <td>{{ e.created_at[:10] }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Aucun scrutin pour l'instant.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Urne — {{ e.title }}{% endblock %}
+{% block content %}
+<h1>Urne — {{ e.title }}</h1>
+<p class="muted">Tous les bulletins, triés par code reçu. Aucun n'est relié à un électeur.</p>
+
+<form method="get" class="card row">
+  <input name="recu" value="{{ q_receipt }}" placeholder="Votre code reçu, ex. 1A2B-3C4D-5E6F" class="mono">
+  <button class="btn">Vérifier</button>
+</form>
+{% if q_receipt %}
+  {% set found = rows|selectattr(0, 'equalto', q_receipt)|list %}
+  {% if found %}
+    <div class="flash ok">Bulletin trouvé : {% for q in questions %}{{ q.text }} → <strong>{{ found[0][1][loop.index0] }}</strong>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+  {% else %}
+    <div class="flash error">Aucun bulletin avec ce code. Vérifiez la saisie (format XXXX-XXXX-XXXX).</div>
+  {% endif %}
+{% endif %}
+
+<table>
+  <thead><tr><th>Reçu</th>{% for q in questions %}<th>{{ q.text }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for receipt, choices in rows %}
+    <tr {% if receipt == q_receipt %}class="hl"{% endif %}><td class="mono">{{ receipt }}</td>{% for c in choices %}<td>{{ c }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><a href="{{ url_for('results', eid=e.id) }}">← Résultats</a></p>
+{% endblock %}

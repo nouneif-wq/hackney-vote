@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Vote enregistré{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>✅ Vote enregistré</h1>
+  <p>Merci d'avoir voté pour « {{ e.title }} ».</p>
+  <p>Votre code reçu :</p>
+  <p class="receipt">{{ receipt }}</p>
+  <p class="hint">Notez-le ou faites une capture d'écran. Après la clôture, vous pourrez vérifier dans l'urne publiée que votre bulletin a été compté avec ces choix :</p>
+  <ul>{% for q, o in chosen %}<li>{{ q }} → <strong>{{ o }}</strong></li>{% endfor %}</ul>
+  <p class="hint">Après la clôture : <a href="{{ url_for('ballot_box', eid=e.id, recu=receipt) }}">vérifier mon bulletin dans l'urne</a> (gardez ce lien).</p>
+</div>
+{% endblock %}

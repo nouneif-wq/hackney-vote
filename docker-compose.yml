@@ -1,0 +1,14 @@
+services:
+  urne:
+    build: .
+    image: urne:latest
+    container_name: urne
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8081:8080"
+    volumes:
+      - urne-data:/data
+
+volumes:
+  urne-data:

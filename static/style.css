@@ -1,0 +1,102 @@
+/* Habillage Hackney Santé : bleu marine du blason + vert / rouge / jaune du Cameroun */
+:root {
+  --bg: #ffffff; --card: rgba(255,255,255,.88); --text: #1b1f45; --muted: #646a8a; --line: #e2e4ef;
+  --navy: #262e70; --green: #017a3f; --red: #de0c0c; --yellow: #ffde5a;
+  --accent: var(--navy); --accent-soft: #eceefa; --ok: #017a3f; --err: #c40b0b; --warn: #9a6b00;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+/* Filigrane du blason, comme sur le papier à en-tête */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url("watermark.png") center 58% / min(70vw, 460px) no-repeat;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; width: 100%; }
+main.wrap { padding-top: 28px; padding-bottom: 48px; flex: 1; }
+.top { position: relative; background: #fff; overflow: hidden; }
+.top-inner { display: flex; justify-content: space-between; align-items: center; min-height: 84px; position: relative; z-index: 1; }
+.flag-corner { position: absolute; top: 0; right: 0; height: 84px; width: 170px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--navy); text-decoration: none; }
+.brand img { height: 64px; width: auto; }
+.brand strong { display: block; font-size: 1.15rem; letter-spacing: .3px; }
+.brand small { display: block; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: 1.5px; }
+.logout { margin-right: 150px; }
+.tricolor { display: flex; height: 4px; }
+.tricolor span { flex: 1; } .tricolor span:nth-child(1) { background: var(--green); }
+.tricolor span:nth-child(2) { background: var(--red); } .tricolor span:nth-child(3) { background: var(--yellow); }
+.foot { text-align: center; color: var(--muted); font-size: .85rem; padding: 18px; border-top: 3px solid var(--navy); }
+a { color: var(--navy); }
+h1 { font-size: 1.6rem; margin: 0 0 12px; color: var(--navy); }
+h2 { font-size: 1.1rem; margin: 0 0 12px; color: var(--navy); }
+.card { background: var(--card); backdrop-filter: blur(1px); border: 1px solid var(--line); border-top: 3px solid var(--navy); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.login-logo { display: block; width: 150px; margin: 0 auto 12px; }
+@media (max-width: 560px) {
+  .flag-corner { width: 110px; } .logout { margin-right: 80px; }
+  .brand img { height: 50px; } .brand strong { font-size: 1rem; }
+}
+.narrow { max-width: 480px; margin: 40px auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.grid .card { margin-bottom: 0; } .grid { margin-bottom: 20px; }
+.row { display: flex; gap: 10px; } .row input { flex: 1; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+label { display: block; font-weight: 600; margin-bottom: 16px; }
+label.check, label.choice { font-weight: 400; display: flex; gap: 10px; align-items: center; }
+label.choice { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+label.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+input[type=text], input[type=password], input:not([type]), textarea {
+  display: block; width: 100%; margin-top: 6px; padding: 10px 12px; font: inherit; font-weight: 400;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff;
+}
+.row input { margin-top: 0; }
+textarea { resize: vertical; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92rem; }
+fieldset { border: 0; padding: 0; margin: 0 0 24px; }
+legend { font-weight: 700; margin-bottom: 10px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn { box-shadow: inset 0 -3px 0 var(--yellow); }
+.btn:hover { filter: brightness(1.15); } .btn:disabled { opacity: .6; }
+.btn.danger { background: var(--err); }
+.linkbtn { background: none; border: 0; color: var(--accent); font: inherit; cursor: pointer; padding: 0; }
+.danger-text { color: var(--err); }
+form.inline { display: inline; }
+.hint { display: block; font-weight: 400; font-size: .88rem; color: var(--muted); margin: 4px 0 8px; }
+.muted { color: var(--muted); }
+.desc { white-space: pre-line; color: var(--muted); }
+.big { font-size: 2rem; font-weight: 700; margin: 0 0 12px; }
+.big .muted { font-size: 1rem; font-weight: 400; }
+.flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid; }
+.flash.ok { background: #e9f7ef; border-color: #b9e4cb; color: var(--ok); }
+.flash.error { background: #fdecea; border-color: #f5c2bc; color: var(--err); }
+.flash.warn { background: #fdf6e7; border-color: #f1dcaa; color: var(--warn); }
+.flash.info { background: var(--accent-soft); border-color: #c9d6fb; color: var(--accent); }
+.badge { font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+.badge.draft { background: #eef0f3; color: var(--muted); }
+.badge.open { background: #e9f7ef; color: var(--ok); }
+.badge.closed { background: #fdecea; color: var(--err); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+th { font-size: .85rem; color: var(--muted); font-weight: 600; background: #fafbfc; }
+tr.hl td { background: var(--accent-soft); }
+code { background: #f0f2f5; padding: 2px 6px; border-radius: 4px; font-size: .85rem; word-break: break-all; }
+.receipt { font: 700 1.8rem ui-monospace, Menlo, monospace; letter-spacing: 2px; text-align: center; background: var(--accent-soft); border-radius: 8px; padding: 12px; }
+.res { margin-bottom: 14px; }
+.res-label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.res.win .res-label { font-weight: 700; }
+.bar { height: 10px; background: #eef0f3; border-radius: 99px; overflow: hidden; }
+.bar div { height: 100%; background: #a9aed6; }
+.res.win .bar div { background: var(--green); }
+.res.win .res-label span:first-child::after { content: " 🏆"; }
+th { background: #f3f4fa; }
+
+/* Comptes administrateurs */
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.secondary { background: #fff; color: var(--navy); border: 1px solid var(--navy); box-shadow: none; }
+.btn.small { padding: 6px 12px; font-size: .9rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+.logout { display: flex; gap: 16px; align-items: center; font-size: .95rem; }
+.logout a { text-decoration: none; }
+details summary { cursor: pointer; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details[open] summary { margin-bottom: 8px; font-weight: 600; }
+form.stack { display: grid; gap: 6px; margin-bottom: 8px; max-width: 260px; }
+form.stack input { margin-top: 0; }

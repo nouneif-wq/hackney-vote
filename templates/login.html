@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <img class="login-logo" src="{{ url_for('static', filename='logo.png') }}" alt="Logo {{ app_name }}">
+  <h1 style="text-align:center">Administration des élections</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>Identifiant
+      <input name="username" autocomplete="username" autocapitalize="none" autofocus required>
+    </label>
+    <label>Mot de passe
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn">Se connecter</button>
+  </form>
+</div>
+{% endblock %}

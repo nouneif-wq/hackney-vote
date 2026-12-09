@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ e.title }}{% endblock %}
+{% block content %}
+<h1>{{ e.title }}</h1>
+{% if e.description %}<p class="desc">{{ e.description }}</p>{% endif %}
+<form method="post" class="card" onsubmit="this.querySelector('button').disabled = true">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  {% for q in questions %}
+  <fieldset>
+    <legend>{{ loop.index }}. {{ q.text }}</legend>
+    {% for o in q.options %}
+      <label class="choice"><input type="radio" name="q{{ q.id }}" value="{{ o.id }}" required> {{ o.text }}</label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <p class="hint">Votre vote est définitif et anonyme : il est enregistré sans lien avec votre adresse e-mail.</p>
+  <button class="btn">Valider mon vote</button>
+</form>
+{% endblock %}

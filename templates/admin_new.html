@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Nouveau scrutin{% endblock %}
+{% block content %}
+<h1>Nouveau scrutin</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Titre
+    <input name="title" value="{{ form.title }}" required maxlength="200" placeholder="Élection du bureau 2027">
+  </label>
+  <label>Description <span class="muted">(facultatif)</span>
+    <textarea name="description" rows="3" placeholder="Date limite, règles, informations…">{{ form.description }}</textarea>
+  </label>
+  <label>Questions
+    <span class="hint">Première ligne = la question, puis une option par ligne. Laissez une ligne vide entre deux questions. <strong>Remplacez « Nom du candidat 1 / 2 » par les noms réels</strong> (ajoutez des lignes s'il y a plus de candidats).</span>
+    <textarea name="questions" rows="12" required class="mono" placeholder="Qui doit être président ?
+Alice Martin
+Bruno Kamga
+Vote blanc
+
+Approuvez-vous le budget 2027 ?
+Oui
+Non
+Abstention">{{ form.questions }}</textarea>
+  </label>
+  <button class="btn">Créer le scrutin</button>
+</form>
+{% endblock %}

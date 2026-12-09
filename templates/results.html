@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Résultats — {{ e.title }}{% endblock %}
+{% block content %}
+<h1>Résultats — {{ e.title }}</h1>
+<p class="muted">{{ n_ballots }} bulletin(s) sur {{ n_voters }} électeur(s) inscrit(s)
+  {% if n_voters %}· participation {{ (100 * n_ballots / n_voters)|round(1) }} %{% endif %}</p>
+
+{% for q in questions %}
+<section class="card">
+  <h2>{{ loop.index }}. {{ q.text }}</h2>
+  {% set c = counts[q.id] %}
+  {% set top = c.values()|max if c else 0 %}
+  {% for o in q.options %}
+    {% set n = c[o.id] %}
+    {% set pct = (100 * n / n_ballots) if n_ballots else 0 %}
+    <div class="res {{ 'win' if n == top and n > 0 }}">
+      <div class="res-label"><span>{{ o.text }}</span><span>{{ n }} · {{ pct|round(1) }} %</span></div>
+      <div class="bar"><div style="width: {{ pct }}%"></div></div>
+    </div>
+  {% endfor %}
+</section>
+{% endfor %}
+<p><a href="{{ url_for('ballot_box', eid=e.id) }}">Consulter l'urne et vérifier mon reçu →</a></p>
+{% endblock %}
